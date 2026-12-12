@@ -5,3 +5,7 @@ dist
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+
+# AI agent tooling (installed skills; reinstallable from skills-lock.json)
+.agents/
+.claude/
