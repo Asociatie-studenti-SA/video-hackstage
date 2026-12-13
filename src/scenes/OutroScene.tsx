@@ -7,13 +7,31 @@ import {
   useVideoConfig,
 } from "remotion";
 import { AmbientBackground } from "../components/AmbientBackground";
-import { COLORS, FONT_FAMILY } from "../theme";
+import { COLORS, FONT_FAMILY, PILLAR_COLORS } from "../theme";
 
-const METRICS = [
-  { value: "6 Tabs", label: "Feed, Map, Stage, Rank, Food, Collabs" },
-  { value: "4 Modals", label: "Friends, Alerts, Settings, Vendor KDS" },
-  { value: "3 Consoles", label: "WBT Studio, Judge Mirror, Ops Console" },
-  { value: "100%", label: "Client-Side Interactive Sandbox" },
+const PILLARS = [
+  {
+    tag: "PILLAR 01",
+    title: "Community & Artist Engagement",
+    color: PILLAR_COLORS.community,
+    items: [
+      "AI Viral Trend Clip Templates",
+      "Cross-Platform Live Leaderboards",
+      "Real Brand Collabs & Vision Escrow",
+      "24×10 GPS Crowd Light Show Creator",
+    ],
+  },
+  {
+    tag: "PILLAR 02",
+    title: "Public & Organizer Quality of Life",
+    color: PILLAR_COLORS.qol,
+    items: [
+      "Fog-of-War Map Unlock & Storm Mode",
+      "Cashless Wristband & Offline QR Pickup",
+      "Food Safety Probe & Dijkstra Routing",
+      "Centralized Admin & Ops Consoles",
+    ],
+  },
 ] as const;
 
 export const OutroScene: React.FC = () => {
@@ -38,7 +56,7 @@ export const OutroScene: React.FC = () => {
 
       <AbsoluteFill
         style={{
-          padding: "110px 64px",
+          padding: "92px 60px",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -46,18 +64,18 @@ export const OutroScene: React.FC = () => {
           textAlign: "center",
         }}
       >
-        {/* Top Logo + Closing Statement */}
+        {/* Top Logo + 3 Audiences Statement */}
         <div
           style={{
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 24,
+            gap: 20,
             opacity: interpolate(heroSpring, [0, 0.55], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
-            transform: `translateY(${interpolate(heroSpring, [0, 1], [35, 0], {
+            transform: `translateY(${interpolate(heroSpring, [0, 1], [32, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             })}px)`,
@@ -65,9 +83,9 @@ export const OutroScene: React.FC = () => {
         >
           <div
             style={{
-              width: 120,
-              height: 120,
-              borderRadius: 32,
+              width: 112,
+              height: 112,
+              borderRadius: 30,
               background:
                 "linear-gradient(135deg, #D946EF 0%, #9E218C 55%, #6A1B9A 100%)",
               border: "2px solid rgba(255,255,255,0.34)",
@@ -76,7 +94,7 @@ export const OutroScene: React.FC = () => {
               alignItems: "center",
               justifyContent: "center",
               color: "#FFFFFF",
-              fontSize: 52,
+              fontSize: 48,
               fontWeight: 800,
             }}
           >
@@ -96,83 +114,115 @@ export const OutroScene: React.FC = () => {
             StageBuddy
           </h1>
 
-          <p
+          <div
             style={{
-              margin: 0,
-              color: COLORS.textSecondary,
-              fontSize: 34,
-              fontWeight: 600,
-              lineHeight: 1.28,
-              maxWidth: 820,
+              padding: "11px 28px",
+              borderRadius: 999,
+              background: COLORS.glassBg,
+              border: `1px solid ${COLORS.glassBorder}`,
+              color: COLORS.textPrimary,
+              fontSize: 26,
+              fontWeight: 700,
+              letterSpacing: "0.04em",
             }}
           >
-            Everything a Festival Needs.
-            <br />
-            One Unified Platform.
-          </p>
+            Public · Artists · Organizers
+          </div>
         </div>
 
-        {/* 2x2 Summary Cards */}
+        {/* 2-Pillar Summary Cards */}
         <div
           style={{
             width: "100%",
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
+            display: "flex",
+            flexDirection: "column",
             gap: 22,
           }}
         >
-          {METRICS.map((m, idx) => {
+          {PILLARS.map((pillar, idx) => {
             const cardSpring = spring({
-              frame: frame - (10 + idx * 6),
+              frame: frame - (10 + idx * 8),
               fps,
-              config: { damping: 16, stiffness: 140 },
+              config: { damping: 16, stiffness: 135 },
             });
             return (
               <div
-                key={m.value}
+                key={pillar.tag}
                 style={{
-                  padding: "30px 24px",
+                  padding: "28px 30px",
                   borderRadius: 26,
                   background: COLORS.glassBg,
-                  border: `1.5px solid ${COLORS.glassBorder}`,
+                  border: `1.5px solid ${pillar.color}66`,
+                  textAlign: "left",
                   display: "flex",
                   flexDirection: "column",
-                  alignItems: "center",
-                  gap: 10,
-                  opacity: interpolate(cardSpring, [0, 0.5], [0, 1], {
+                  gap: 14,
+                  opacity: interpolate(cardSpring, [0, 0.55], [0, 1], {
                     extrapolateLeft: "clamp",
                     extrapolateRight: "clamp",
                   }),
-                  transform: `scale(${interpolate(
+                  transform: `translateY(${interpolate(
                     cardSpring,
                     [0, 1],
-                    [0.88, 1],
+                    [26, 0],
                     {
                       extrapolateLeft: "clamp",
                       extrapolateRight: "clamp",
                     }
-                  )})`,
+                  )}px)`,
                 }}
               >
-                <div
-                  style={{
-                    color: COLORS.orchid,
-                    fontSize: 44,
-                    fontWeight: 800,
-                    letterSpacing: "-0.02em",
-                  }}
-                >
-                  {m.value}
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <span
+                    style={{
+                      padding: "5px 14px",
+                      borderRadius: 999,
+                      background: `${pillar.color}33`,
+                      color: "#FFFFFF",
+                      fontSize: 16,
+                      fontWeight: 800,
+                      letterSpacing: "0.07em",
+                    }}
+                  >
+                    {pillar.tag}
+                  </span>
+                  <span
+                    style={{
+                      color: COLORS.textPrimary,
+                      fontSize: 27,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {pillar.title}
+                  </span>
                 </div>
+
                 <div
                   style={{
-                    color: COLORS.textSecondary,
-                    fontSize: 22,
-                    fontWeight: 500,
-                    lineHeight: 1.3,
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "10px 18px",
                   }}
                 >
-                  {m.label}
+                  {pillar.items.map((item) => (
+                    <div
+                      key={item}
+                      style={{
+                        color: COLORS.textSecondary,
+                        fontSize: 21,
+                        fontWeight: 500,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        lineHeight: 1.25,
+                      }}
+                    >
+                      <span style={{ color: pillar.color, fontWeight: 800 }}>
+                        ✦
+                      </span>
+                      {item}
+                    </div>
+                  ))}
                 </div>
               </div>
             );

@@ -13,6 +13,7 @@ export type BrowserScreenItem = {
   readonly src: string;
   readonly url: string;
   readonly startFrame: number;
+  readonly badge?: string;
 };
 
 export type ConsoleHighlight = {
@@ -33,7 +34,7 @@ export const BrowserMockup: React.FC<Props> = ({ screens, highlights }) => {
   const enter = spring({
     frame,
     fps,
-    config: { damping: 16, stiffness: 120 },
+    config: { damping: 18, stiffness: 135 },
   });
 
   let activeIdx = 0;
@@ -46,12 +47,13 @@ export const BrowserMockup: React.FC<Props> = ({ screens, highlights }) => {
   const prev = activeIdx > 0 ? screens[activeIdx - 1] : null;
   const elapsed = frame - active.startFrame;
 
-  const zoom = interpolate(elapsed, [0, 140], [1, 1.035], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
+  const badgeSpring = spring({
+    frame: elapsed - 2,
+    fps,
+    config: { damping: 16, stiffness: 170 },
   });
 
-  const fadeProg = interpolate(elapsed, [0, 12], [0, 1], {
+  const fadeProg = interpolate(elapsed, [0, 10], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -59,45 +61,48 @@ export const BrowserMockup: React.FC<Props> = ({ screens, highlights }) => {
   return (
     <div
       style={{
-        width: 970,
+        width: 988,
         display: "flex",
         flexDirection: "column",
-        gap: 28,
+        gap: 22,
         opacity: interpolate(enter, [0, 0.5], [0, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         }),
-        transform: `translateY(${interpolate(enter, [0, 1], [45, 0], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        })}px)`,
+        transform: `translateY(${Math.round(
+          interpolate(enter, [0, 1], [40, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          })
+        )}px)`,
       }}
     >
       {/* Desktop browser window card */}
       <div
         style={{
+          position: "relative",
           width: "100%",
-          borderRadius: 26,
+          borderRadius: 24,
           background: "#171324",
-          border: `1.5px solid ${COLORS.glassBorder}`,
-          boxShadow:
-            "0 30px 80px rgba(0,0,0,0.65), 0 0 50px rgba(176,38,158,0.22)",
+          border: "2px solid #352B4A",
+          boxShadow: "0 26px 64px rgba(0, 0, 0, 0.58)",
           overflow: "hidden",
         }}
       >
-        {/* Browser top chrome */}
+        {/* Browser top chrome: dots left, URL center, badge integrated right */}
         <div
           style={{
-            height: 52,
-            padding: "0 20px",
+            height: 54,
+            padding: "0 18px",
             background: "#201A33",
-            borderBottom: "1px solid rgba(255,255,255,0.08)",
+            borderBottom: "1px solid rgba(255,255,255,0.1)",
             display: "flex",
             alignItems: "center",
+            justifyContent: "space-between",
             gap: 14,
           }}
         >
-          <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
             <div
               style={{
                 width: 13,
@@ -123,12 +128,14 @@ export const BrowserMockup: React.FC<Props> = ({ screens, highlights }) => {
               }}
             />
           </div>
+
           <div
             style={{
               flex: 1,
-              height: 30,
+              height: 32,
+              padding: "0 16px",
               borderRadius: 999,
-              background: "rgba(255,255,255,0.07)",
+              background: "rgba(255,255,255,0.08)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -136,24 +143,48 @@ export const BrowserMockup: React.FC<Props> = ({ screens, highlights }) => {
               fontFamily: FONT_FAMILY,
               fontSize: 17,
               fontWeight: 600,
-              letterSpacing: "0.01em",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
             }}
           >
             {active.url}
           </div>
+
+          {active.badge && (
+            <div
+              style={{
+                flexShrink: 0,
+                padding: "6px 15px",
+                borderRadius: 999,
+                background: "linear-gradient(135deg, #1FA351 0%, #0D8074 100%)",
+                border: "1px solid rgba(255,255,255,0.28)",
+                color: "#FFFFFF",
+                fontFamily: FONT_FAMILY,
+                fontSize: 16,
+                fontWeight: 700,
+                opacity: interpolate(badgeSpring, [0, 1], [0, 1], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                }),
+              }}
+            >
+              {active.badge}
+            </div>
+          )}
         </div>
 
-        {/* Viewport screenshot */}
+        {/* Crisp 1:1 unzoomed viewport screenshot */}
         <div
           style={{
             position: "relative",
             width: "100%",
-            height: 670,
+            height: 780,
             overflow: "hidden",
-            background: "#FFFFFF",
+            background: "#F8F5FA",
           }}
         >
-          {prev && elapsed < 14 && (
+          {prev && elapsed < 12 && (
             <Img
               src={staticFile(prev.src)}
               style={{
@@ -161,8 +192,9 @@ export const BrowserMockup: React.FC<Props> = ({ screens, highlights }) => {
                 inset: 0,
                 width: "100%",
                 height: "100%",
-                objectFit: "cover",
+                objectFit: "contain",
                 objectPosition: "top center",
+                opacity: 1 - fadeProg,
               }}
             />
           )}
@@ -173,21 +205,19 @@ export const BrowserMockup: React.FC<Props> = ({ screens, highlights }) => {
               inset: 0,
               width: "100%",
               height: "100%",
-              objectFit: "cover",
+              objectFit: "contain",
               objectPosition: "top center",
               opacity: activeIdx > 0 ? fadeProg : 1,
-              transform: `scale(${zoom})`,
-              transformOrigin: "top center",
             }}
           />
         </div>
       </div>
 
       {/* 3 Structured English feature cards below browser */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {highlights.map((item, idx) => {
           const itemSpring = spring({
-            frame: frame - (12 + idx * 8),
+            frame: frame - (10 + idx * 7),
             fps,
             config: { damping: 16, stiffness: 140 },
           });
@@ -198,7 +228,7 @@ export const BrowserMockup: React.FC<Props> = ({ screens, highlights }) => {
                 display: "flex",
                 alignItems: "center",
                 gap: 18,
-                padding: "18px 24px",
+                padding: "16px 22px",
                 borderRadius: 20,
                 background: "rgba(255, 255, 255, 0.08)",
                 border: `1px solid ${COLORS.glassBorder}`,
@@ -206,33 +236,35 @@ export const BrowserMockup: React.FC<Props> = ({ screens, highlights }) => {
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
                 }),
-                transform: `translateY(${interpolate(itemSpring, [0, 1], [24, 0], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                })}px)`,
+                transform: `translateY(${Math.round(
+                  interpolate(itemSpring, [0, 1], [24, 0], {
+                    extrapolateLeft: "clamp",
+                    extrapolateRight: "clamp",
+                  })
+                )}px)`,
               }}
             >
               <div
                 style={{
-                  width: 50,
-                  height: 50,
+                  width: 48,
+                  height: 48,
                   borderRadius: 14,
-                  background: "linear-gradient(135deg, #B0269E 0%, #7B1FA2 100%)",
+                  background: "linear-gradient(135deg, #A22292 0%, #6D1B8F 100%)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: 25,
+                  fontSize: 24,
                   flexShrink: 0,
                 }}
               >
                 {item.icon}
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                 <div
                   style={{
                     color: COLORS.textPrimary,
                     fontFamily: FONT_FAMILY,
-                    fontSize: 24,
+                    fontSize: 23,
                     fontWeight: 700,
                   }}
                 >
@@ -242,7 +274,7 @@ export const BrowserMockup: React.FC<Props> = ({ screens, highlights }) => {
                   style={{
                     color: COLORS.textSecondary,
                     fontFamily: FONT_FAMILY,
-                    fontSize: 20,
+                    fontSize: 19,
                     fontWeight: 400,
                   }}
                 >

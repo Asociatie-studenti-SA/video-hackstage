@@ -4,21 +4,36 @@ import { COLORS } from "../theme";
 
 type Props = {
   readonly accentColor?: string;
+  readonly beatPulse?: boolean;
 };
 
 export const AmbientBackground: React.FC<Props> = ({
   accentColor = COLORS.orchid,
+  beatPulse = false,
 }) => {
   const frame = useCurrentFrame();
 
-  const orb1X = 180 + Math.sin(frame * 0.025) * 70;
-  const orb1Y = 260 + Math.cos(frame * 0.02) * 55;
+  const orb1X = 200 + Math.sin(frame * 0.02) * 55;
+  const orb1Y = 280 + Math.cos(frame * 0.018) * 45;
 
-  const orb2X = 860 + Math.cos(frame * 0.022) * 80;
-  const orb2Y = 1020 + Math.sin(frame * 0.018) * 70;
+  const orb2X = 850 + Math.cos(frame * 0.018) * 60;
+  const orb2Y = 1040 + Math.sin(frame * 0.016) * 55;
 
-  const orb3X = 360 + Math.sin(frame * 0.019 + 1.5) * 90;
-  const orb3Y = 1660 + Math.cos(frame * 0.024) * 50;
+  const orb3X = 380 + Math.sin(frame * 0.016 + 1.5) * 65;
+  const orb3Y = 1640 + Math.cos(frame * 0.02) * 45;
+
+  // Gentle 120 BPM beat luminance lift without harsh chroma saturation spikes
+  const beatDecay = beatPulse ? Math.pow(1 - (frame % 15) / 15, 2.2) : 0;
+  const glowAlpha1 = beatPulse
+    ? Math.round((0.18 + 0.16 * beatDecay) * 255)
+        .toString(16)
+        .padStart(2, "0")
+    : "2A";
+  const glowAlpha2 = beatPulse
+    ? Math.round((0.14 + 0.12 * beatDecay) * 255)
+        .toString(16)
+        .padStart(2, "0")
+    : "22";
 
   return (
     <AbsoluteFill
@@ -27,47 +42,37 @@ export const AmbientBackground: React.FC<Props> = ({
         overflow: "hidden",
       }}
     >
-      {/* Subtle drifting radial glow orbs */}
       <div
         style={{
           position: "absolute",
-          left: orb1X - 380,
-          top: orb1Y - 380,
-          width: 760,
-          height: 760,
-          borderRadius: "50%",
-          background: `radial-gradient(circle, ${accentColor}38 0%, transparent 70%)`,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: orb2X - 420,
-          top: orb2Y - 420,
+          left: orb1X - 420,
+          top: orb1Y - 420,
           width: 840,
           height: 840,
           borderRadius: "50%",
-          background: `radial-gradient(circle, ${COLORS.magenta}30 0%, transparent 72%)`,
+          background: `radial-gradient(circle, ${accentColor}${glowAlpha1} 0%, transparent 72%)`,
         }}
       />
       <div
         style={{
           position: "absolute",
-          left: orb3X - 360,
-          top: orb3Y - 360,
-          width: 720,
-          height: 720,
+          left: orb2X - 440,
+          top: orb2Y - 440,
+          width: 880,
+          height: 880,
           borderRadius: "50%",
-          background: `radial-gradient(circle, ${COLORS.purple}44 0%, transparent 70%)`,
+          background: `radial-gradient(circle, ${COLORS.magenta}${glowAlpha2} 0%, transparent 74%)`,
         }}
       />
-      {/* Faint structural dot grid */}
-      <AbsoluteFill
+      <div
         style={{
-          backgroundImage:
-            "radial-gradient(rgba(255,255,255,0.065) 1.2px, transparent 1.2px)",
-          backgroundSize: "38px 38px",
-          opacity: 0.55,
+          position: "absolute",
+          left: orb3X - 400,
+          top: orb3Y - 400,
+          width: 800,
+          height: 800,
+          borderRadius: "50%",
+          background: `radial-gradient(circle, ${COLORS.purple}36 0%, transparent 72%)`,
         }}
       />
     </AbsoluteFill>

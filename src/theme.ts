@@ -10,8 +10,8 @@ export const FONT_FAMILY = fontFamily;
 export const FPS = 30;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
-export const TRANSITION_FRAMES = 10;
-export const TOTAL_FRAMES = 1990;
+export const TRANSITION_FRAMES = 15; // Exact 1 beat at 120 BPM (0.5s)
+export const TOTAL_FRAMES = 2160; // Exact 72.00s at 30 fps
 
 export const COLORS = {
   bgDeep: "#14081D",
@@ -21,6 +21,8 @@ export const COLORS = {
   magenta: "#B0269E",
   purple: "#7B1FA2",
   emerald: "#22C55E",
+  cyan: "#06B6D4",
+  stageRose: "#F43F5E",
   stormOrange: "#F97316",
   textPrimary: "#FFFFFF",
   textSecondary: "#DDD2EC",
@@ -29,4 +31,10 @@ export const COLORS = {
   bezelRim: "rgba(255, 255, 255, 0.16)",
   glassBg: "rgba(255, 255, 255, 0.08)",
   glassBorder: "rgba(255, 255, 255, 0.16)",
+} as const;
+
+export const PILLAR_COLORS = {
+  community: COLORS.orchid,
+  lightShow: COLORS.stageRose,
+  qol: COLORS.emerald,
 } as const;

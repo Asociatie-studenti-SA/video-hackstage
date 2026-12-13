@@ -16,11 +16,13 @@ import {
 import { PhoneMockup, PhoneScreenItem, TapPoint } from "./PhoneMockup";
 
 export type FeatureSceneProps = {
+  readonly pillarLabel?: string;
   readonly stepLabel: string;
   readonly title: string;
   readonly subtitle: string;
   readonly callouts: ReadonlyArray<string>;
   readonly accentColor?: string;
+  readonly beatPulse?: boolean;
   readonly globalStartFrame: number;
   readonly mode: "phone" | "browser";
   readonly phoneScreens?: ReadonlyArray<PhoneScreenItem>;
@@ -30,11 +32,13 @@ export type FeatureSceneProps = {
 };
 
 export const FeatureScene: React.FC<FeatureSceneProps> = ({
+  pillarLabel,
   stepLabel,
   title,
   subtitle,
   callouts,
   accentColor = COLORS.orchid,
+  beatPulse = false,
   globalStartFrame,
   mode,
   phoneScreens = [],
@@ -68,18 +72,18 @@ export const FeatureScene: React.FC<FeatureSceneProps> = ({
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT_FAMILY }}>
-      <AmbientBackground accentColor={accentColor} />
+      <AmbientBackground accentColor={accentColor} beatPulse={beatPulse} />
 
       <AbsoluteFill
         style={{
-          padding: "56px 56px 52px 56px",
+          padding: "54px 52px 52px 52px",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
           alignItems: "center",
         }}
       >
-        {/* Top English Header */}
+        {/* Top English Header with Pillar + Step Pills */}
         <div
           style={{
             width: "100%",
@@ -87,48 +91,77 @@ export const FeatureScene: React.FC<FeatureSceneProps> = ({
             flexDirection: "column",
             alignItems: "center",
             textAlign: "center",
-            gap: 14,
+            gap: 12,
             opacity: headerOpacity,
             transform: `translateY(${headerY}px)`,
           }}
         >
           <div
             style={{
-              display: "inline-flex",
-              alignItems: "center",
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
               gap: 10,
-              padding: "9px 22px",
-              borderRadius: 999,
-              background: COLORS.glassBg,
-              border: `1px solid ${COLORS.glassBorder}`,
-              color: COLORS.textSecondary,
-              fontSize: 20,
-              fontWeight: 700,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
             }}
           >
-            <span
+            {pillarLabel && (
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 8,
+                  padding: "8px 18px",
+                  borderRadius: 999,
+                  background: `${accentColor}26`,
+                  border: `1.5px solid ${accentColor}77`,
+                  color: "#FFFFFF",
+                  fontSize: 18,
+                  fontWeight: 800,
+                  letterSpacing: "0.07em",
+                  textTransform: "uppercase",
+                }}
+              >
+                {pillarLabel}
+              </div>
+            )}
+            <div
               style={{
-                width: 10,
-                height: 10,
-                borderRadius: "50%",
-                background: accentColor,
-                boxShadow: `0 0 12px ${accentColor}`,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 9,
+                padding: "8px 18px",
+                borderRadius: 999,
+                background: COLORS.glassBg,
+                border: `1px solid ${COLORS.glassBorder}`,
+                color: COLORS.textSecondary,
+                fontSize: 18,
+                fontWeight: 700,
+                letterSpacing: "0.07em",
+                textTransform: "uppercase",
               }}
-            />
-            {stepLabel}
+            >
+              <span
+                style={{
+                  width: 9,
+                  height: 9,
+                  borderRadius: "50%",
+                  background: accentColor,
+                  boxShadow: `0 0 12px ${accentColor}`,
+                }}
+              />
+              {stepLabel}
+            </div>
           </div>
 
           <h1
             style={{
               margin: 0,
               color: COLORS.textPrimary,
-              fontSize: 52,
+              fontSize: 50,
               fontWeight: 800,
               lineHeight: 1.08,
               letterSpacing: "-0.02em",
-              maxWidth: 940,
+              maxWidth: 960,
             }}
           >
             {title}
@@ -140,8 +173,8 @@ export const FeatureScene: React.FC<FeatureSceneProps> = ({
               color: COLORS.textSecondary,
               fontSize: 25,
               fontWeight: 400,
-              lineHeight: 1.32,
-              maxWidth: 880,
+              lineHeight: 1.3,
+              maxWidth: 900,
             }}
           >
             {subtitle}
@@ -162,7 +195,7 @@ export const FeatureScene: React.FC<FeatureSceneProps> = ({
             <PhoneMockup
               screens={phoneScreens}
               taps={phoneTaps}
-              scale={0.94}
+              scale={0.89}
             />
           ) : (
             <BrowserMockup
@@ -193,16 +226,16 @@ export const FeatureScene: React.FC<FeatureSceneProps> = ({
               <div
                 key={text}
                 style={{
-                  padding: "12px 22px",
+                  padding: "11px 20px",
                   borderRadius: 999,
                   background: "rgba(255, 255, 255, 0.1)",
                   border: `1px solid ${COLORS.glassBorder}`,
                   color: COLORS.textPrimary,
-                  fontSize: 21,
+                  fontSize: 20,
                   fontWeight: 600,
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: 9,
+                  gap: 8,
                   opacity: interpolate(pillSpring, [0, 0.6], [0, 1], {
                     extrapolateLeft: "clamp",
                     extrapolateRight: "clamp",
